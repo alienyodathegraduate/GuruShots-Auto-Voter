@@ -1,0 +1,55 @@
+name: Android APK build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android command-line build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y android-sdk-build-tools
+
+      - name: Restore release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || {
+            echo "::error::Add the ANDROID_KEYSTORE_BASE64 repository secret."
+            exit 1
+          }
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > grg-release.keystore
+          test -s grg-release.keystore
+          chmod 600 grg-release.keystore
+
+      - name: Build and sign APK
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE: grg-release.keystore
+        run: |
+          test -n "$KS_PASS" || { echo "::error::Add ANDROID_KEYSTORE_PASSWORD."; exit 1; }
+          test -n "$KS_ALIAS" || { echo "::error::Add ANDROID_KEY_ALIAS."; exit 1; }
+          bash build.sh
+
+      - name: Publish APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GRG-AutoVoter-0.3.2.8
+          path: out/GRG-AutoVoter-0.3.2.8.apk
+          if-no-files-found: error
+          retention-days: 14
