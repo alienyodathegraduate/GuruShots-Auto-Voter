@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "GRG AutoVoter",
+  "version": "0.3.2",
+  "description": "Independent voting-session controller for GuruShots.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "alarms",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "https://gurushots.com/*",
+    "https://www.gurushots.com/*",
+    "https://api.gurushots.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gurushots.com/*",
+        "https://www.gurushots.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "GRG AutoVoter - Toggle panel",
+    "default_icon": {
+      "16": "icons/grg-16.png",
+      "32": "icons/grg-32.png",
+      "48": "icons/grg-48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/grg-16.png",
+    "32": "icons/grg-32.png",
+    "48": "icons/grg-48.png",
+    "128": "icons/grg-128.png"
+  }
+}
