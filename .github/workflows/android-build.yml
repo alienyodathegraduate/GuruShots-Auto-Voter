@@ -2,6 +2,9 @@ name: Android APK build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - build/reproducible-0.3.2.8
 
 permissions:
   contents: read
